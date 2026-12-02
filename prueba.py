@@ -1,8 +1,8 @@
-from datos import cargar_grafo, latlon_a_xy
+from datos import cargar_grafo_conexo, latlon_a_xy
 from kdtree import construir_desde_grafo
 import busquedas as B
 
-G = cargar_grafo()
+G = cargar_grafo_conexo()
 arbol = construir_desde_grafo(G)
 
 # Tec de Monterrey campus Guadalajara

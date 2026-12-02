@@ -24,10 +24,9 @@ _G = None
 
 
 def _grafo():
-    """Carga el grafo una sola vez."""
     global _G
     if _G is None:
-        _G = datos.cargar_grafo()
+        _G = datos.cargar_grafo_conexo()
     return _G
 
 

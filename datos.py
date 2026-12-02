@@ -35,6 +35,7 @@ ARCHIVO_GRAFO = Path(__file__).resolve().parent / "grafo_tec.graphml"
 # Variables globales
 
 _G = None
+_G_CONEXO = None
 
 
 # Transformadores de coordenadas
@@ -104,13 +105,24 @@ def cargar_grafo():
 
     _G = G
 
+    
     print("Grafo cargado correctamente.")
     print(f"Numero de nodos: {G.number_of_nodes()}")
     print(f"Numero de aristas: {G.number_of_edges()}")
 
     return _G
 
+def cargar_grafo_conexo():
+    """Componente fuertemente conexa mas grande."""
+    global _G_CONEXO
 
+    if _G_CONEXO is None:
+        _G_CONEXO = ox.truncate.largest_component(
+            cargar_grafo(),
+            strongly=True
+        )
+
+    return _G_CONEXO
 # --------------------------------------------------
 # 2. Convertir latitud y longitud a coordenadas XY
 # --------------------------------------------------

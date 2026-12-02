@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 
 from scipy.spatial import cKDTree
 
-from datos import cargar_grafo, latlon_a_xy, xy_a_latlon
+from datos import cargar_grafo_conexo, latlon_a_xy, xy_a_latlon
 from kdtree import KDTree, construir_desde_grafo
 
 SEMILLA = 42
@@ -788,7 +788,7 @@ def mostrar_resumen(arbol, df_reales, df_aleatorios):
 def main():
 
     print("--- CARGANDO GRAFO ---")
-    G = cargar_grafo()
+    G = cargar_grafo_conexo()
     print("\n--- CONSTRUYENDO KD-TREE ---")
 
     arbol = construir_desde_grafo(G)
