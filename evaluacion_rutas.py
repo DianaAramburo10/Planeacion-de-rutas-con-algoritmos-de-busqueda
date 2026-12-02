@@ -1,7 +1,7 @@
 """
-evaluacion_rutas.py -- Evaluacion de algoritmos de busqueda (Persona 1)
+Evaluacion de los algoritmos de busqueda (Persona 1).
 
-Se usa desde evaluacion.ipynb:
+Uso desde evaluacion.ipynb:
 
     import evaluacion_rutas as E
     parejas = E.elegir_parejas(n_por_rango=5, semilla=42)
@@ -14,7 +14,6 @@ Se usa desde evaluacion.ipynb:
 import numpy as np
 import pandas as pd
 
-import datos
 import busquedas as B
 
 # (nombre, minimo_m, maximo_m)
@@ -25,14 +24,10 @@ ORDEN_ALG = ["bfs", "dfs", "ucs", "iddfs", "bidireccional",
              "primero_el_mejor", "a_estrella"]
 
 
-# ----------------------------------------------------------------------
-# 1. Seleccion de parejas
-# ----------------------------------------------------------------------
 def elegir_parejas(n_por_rango=5, semilla=42, distancia_min_m=100):
     """
-    Elige n parejas (origen, destino) por rango de distancia EN LINEA RECTA
-    y verifica con A* que exista ruta dirigida entre ellas.
-    Semilla fija -> se puede reproducir y se guarda en CSV.
+    n parejas (origen, destino) por rango de distancia EN LINEA RECTA.
+    Cada pareja se revisa con A* para asegurar que hay ruta dirigida.
     """
     rng = np.random.default_rng(semilla)
     G = B._grafo()
@@ -64,15 +59,11 @@ def elegir_parejas(n_por_rango=5, semilla=42, distancia_min_m=100):
     return pd.DataFrame(filas)
 
 
-# ----------------------------------------------------------------------
-# 2. Corridas
-# ----------------------------------------------------------------------
 def evaluar(parejas, repeticiones=3, limite_s=60, algoritmos=ORDEN_ALG):
     """
-    Corre cada algoritmo en cada pareja.
-    - Si termina: se repite 'repeticiones' veces y se promedia el tiempo.
-    - Si NO termina en 'limite_s': se registra termino=False y no se repite.
-    'optimo' compara el costo contra UCS (que garantiza el optimo).
+    Corre cada algoritmo en cada pareja. Si termina se repite y se promedia
+    el tiempo; si no termina en limite_s se anota termino=False y ya no se
+    repite. 'optimo' compara contra el costo de UCS, que siempre es el optimo.
     """
     filas = []
     for _, p in parejas.iterrows():
@@ -97,8 +88,7 @@ def evaluar(parejas, repeticiones=3, limite_s=60, algoritmos=ORDEN_ALG):
         print(f"listo {p['rango']}: {o} -> {d}")
 
     df = pd.DataFrame(filas)
-    # referencia de optimo: costo de UCS en la misma pareja
-    ref = (df[df.algoritmo == "ucs"].set_index(["origen", "destino"])["costo_m"])
+    ref = df[df.algoritmo == "ucs"].set_index(["origen", "destino"])["costo_m"]
     df["costo_ucs_m"] = [ref.get((o, d)) for o, d in zip(df.origen, df.destino)]
     df["optimo"] = (df.costo_m.notna() & df.costo_ucs_m.notna() &
                     ((df.costo_m - df.costo_ucs_m).abs() < 1e-6))
@@ -106,11 +96,8 @@ def evaluar(parejas, repeticiones=3, limite_s=60, algoritmos=ORDEN_ALG):
     return df
 
 
-# ----------------------------------------------------------------------
-# 3. Tablas y graficas
-# ----------------------------------------------------------------------
 def resumen(df):
-    """Tabla por rango y algoritmo: % que termino, tiempo, nodos, % optimo."""
+    """Por rango y algoritmo: % que termino, tiempo, nodos y % optimo."""
     t = (df.groupby(["rango", "algoritmo"])
            .agg(terminaron=("termino", "mean"),
                 tiempo_medio_s=("tiempo_s", "mean"),
@@ -119,13 +106,12 @@ def resumen(df):
                 sobrecosto_medio_pct=("sobrecosto_pct", "mean"))
            .reset_index())
     t["algoritmo"] = pd.Categorical(t.algoritmo, ORDEN_ALG, ordered=True)
-    orden_r = [r[0] for r in RANGOS]
-    t["rango"] = pd.Categorical(t.rango, orden_r, ordered=True)
+    t["rango"] = pd.Categorical(t.rango, [r[0] for r in RANGOS], ordered=True)
     return t.sort_values(["rango", "algoritmo"]).reset_index(drop=True)
 
 
 def graficar(df, prefijo="rutas"):
-    """Guarda: tiempo por rango (barras, log), nodos por rango, tiempo vs distancia."""
+    """Guarda tiempo y nodos por rango (barras, escala log) y tiempo vs distancia."""
     import matplotlib.pyplot as plt
     orden_r = [r[0] for r in RANGOS]
     res = resumen(df)

@@ -1,16 +1,10 @@
 """
-app.py
-Persona 3 - Interfaz de la aplicacion (integracion de C1, C2 y C3).
+Interfaz de la aplicacion (Persona 3). Junta C1, C2 y C3 en tres pestanas:
+planeador de rutas, servicio de emergencias y nodo mas cercano.
 
-Ejecutar con:
     streamlit run app.py
 
-Pestanas:
-  1. Planeador de rutas      (C2): clic en origen y destino, elegir algoritmo
-  2. Servicio de emergencias (C3): regiones de Voronoi y ruta al hospital
-  3. Nodo mas cercano        (C1): consulta al KD-Tree contra busqueda exhaustiva
-
-El tema de colores esta en .streamlit/config.toml
+Los colores del tema estan en .streamlit/config.toml
 """
 
 import time
@@ -27,10 +21,6 @@ from busquedas import ALGORITMOS, DEFECTO, planear_ruta
 st.set_page_config(page_title="Rutas y emergencias · Guadalajara",
                    page_icon=":material/map:", layout="wide")
 
-
-# --------------------------------------------------
-# Estilo
-# --------------------------------------------------
 
 ZOOM_INICIAL = 13
 ALTO_MAPA = 600
@@ -65,10 +55,7 @@ CAPAS = {
 }
 
 
-# --------------------------------------------------
-# Carga (una sola vez por sesion del servidor)
-# --------------------------------------------------
-
+# Se carga una sola vez: Streamlit vuelve a correr todo el script en cada clic
 @st.cache_resource(show_spinner="Cargando grafo, KD-Tree, hospitales y Voronoi...")
 def cargar_todo():
     G = em._grafo()
@@ -83,12 +70,7 @@ def cargar_todo():
 G, ARBOL, HOSPITALES, REGIONES, CONTORNO = cargar_todo()
 
 
-# --------------------------------------------------
-# Funciones de apoyo
-# --------------------------------------------------
-
 def nodo_cercano(lat, lon):
-    """Ubicacion GPS -> (nodo, distancia a la calle en m) con el KD-Tree."""
     x, y = datos.latlon_a_xy(lat, lon)
     return ARBOL.vecino_mas_cercano(x, y)
 
@@ -98,7 +80,6 @@ def latlon_de_nodo(nodo):
 
 
 def mapa_base():
-    """Mapa de OpenStreetMap, selector de capas y contorno del area."""
     mapa = folium.Map(location=em.CENTRO, zoom_start=ZOOM_INICIAL,
                       tiles=None, control_scale=True)
     for i, (nombre, (url, atribucion)) in enumerate(CAPAS.items()):
@@ -110,7 +91,6 @@ def mapa_base():
 
 
 def terminar_mapa(mapa, clave):
-    """Agrega el selector de capas y lo muestra; regresa el ultimo clic."""
     folium.LayerControl(position="topright", collapsed=True).add_to(mapa)
     return st_folium(mapa, key=clave, height=ALTO_MAPA,
                      use_container_width=True,
@@ -118,7 +98,6 @@ def terminar_mapa(mapa, clave):
 
 
 def punto(mapa, lat_lon, color, texto, radio=7):
-    """Marcador circular con borde blanco."""
     folium.CircleMarker(lat_lon, radius=radio, color="white", weight=2,
                         fill=True, fill_color=color, fill_opacity=1,
                         tooltip=texto).add_to(mapa)
@@ -127,23 +106,20 @@ def punto(mapa, lat_lon, color, texto, radio=7):
 def dibujar_ruta(mapa, camino, color=AZUL):
     coordenadas = em.coordenadas_ruta(camino)
     folium.PolyLine(coordenadas, color="white", weight=9,
-                    opacity=0.9).add_to(mapa)                 # contorno
+                    opacity=0.9).add_to(mapa)     # borde blanco para que resalte
     folium.PolyLine(coordenadas, color=color, weight=5,
                     opacity=1).add_to(mapa)
 
 
 def dibujar_tramo_a_pie(mapa, lat, lon, nodo):
-    """Linea punteada entre el clic y el nodo de calle mas cercano."""
+    # linea punteada del clic a la calle mas cercana
     folium.PolyLine([(lat, lon), latlon_de_nodo(nodo)], color=GRIS,
                     weight=2, dash_array="3 5").add_to(mapa)
 
 
 def clic_nuevo(salida_mapa, clave):
-    """
-    Regresa (lat, lon) del ultimo clic solo si es distinto al que ya se
-    proceso; asi un clic no se procesa dos veces cuando Streamlit
-    vuelve a correr el script.
-    """
+    # Solo regresa el clic si es nuevo; si no, cada vez que Streamlit
+    # vuelve a correr el script se procesaria otra vez el mismo clic.
     if not salida_mapa or not salida_mapa.get("last_clicked"):
         return None
     clic = (salida_mapa["last_clicked"]["lat"],
@@ -155,7 +131,6 @@ def clic_nuevo(salida_mapa, clave):
 
 
 def mostrar_resultado(r):
-    """Metricas del contrato de planear_ruta()."""
     if not r["termino"]:
         st.warning(f"La búsqueda no terminó dentro del tiempo límite "
                    f"({r['tiempo_s']:.1f} s, {r['nodos_expandidos']:,} nodos "
@@ -172,7 +147,6 @@ def mostrar_resultado(r):
 
 
 def estado_punto(etiqueta, valor, color):
-    """Renglon 'Origen: ...' del panel lateral."""
     if valor:
         texto = f"{valor[0]:.5f}, {valor[1]:.5f}"
     else:
@@ -182,11 +156,7 @@ def estado_punto(etiqueta, valor, color):
                 "</span>", unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# Interfaz
-# --------------------------------------------------
-
-# Menos espacio vacio arriba del titulo
+# menos espacio en blanco arriba del titulo
 st.markdown("<style>.block-container{padding-top:2.5rem}</style>",
             unsafe_allow_html=True)
 
@@ -199,7 +169,7 @@ pestana_rutas, pestana_emergencias, pestana_nodo = st.tabs(
     ["Planeador de rutas", "Servicio de emergencias", "Nodo más cercano"])
 
 
-# ---------- 1. Planeador de rutas ----------
+# Pestana 1: planeador de rutas
 with pestana_rutas:
     estado = st.session_state.setdefault(
         "rutas", {"origen": None, "destino": None, "resultado": None})
@@ -263,7 +233,7 @@ with pestana_rutas:
         mostrar_resultado(r)
 
 
-# ---------- 2. Servicio de emergencias ----------
+# Pestana 2: servicio de emergencias
 with pestana_emergencias:
     col_mapa, col_panel = st.columns([3, 1], gap="large")
     info = st.session_state.get("emergencia")
@@ -343,7 +313,7 @@ with pestana_emergencias:
         st.rerun()
 
 
-# ---------- 3. Nodo más cercano ----------
+# Pestana 3: nodo mas cercano
 with pestana_nodo:
     col_mapa, col_panel = st.columns([3, 1], gap="large")
     consulta = st.session_state.get("consulta_nodo")

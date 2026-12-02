@@ -1,0 +1,17 @@
+Métrica,Valor
+Ubicaciones evaluadas,500.0
+Hospitales y clínicas,56.0
+Coincidencia Voronoi = más cercano por calles (%),72.39999999999999
+Ubicaciones donde no coincide,138.0
+Metros extra promedio cuando no coincide,1350.1868377264138
+Metros extra mediana cuando no coincide,830.396971210799
+Metros extra máximo,5315.3953701959035
+% extra promedio cuando no coincide,32.879437543898966
+Hospital de Voronoi en 2º lugar por calles (%),10.8
+Hospital de Voronoi en 3er lugar o peor (%),16.8
+Distancia por calles promedio al hospital de Voronoi (m),4260.486673005803
+Rutas con a_estrella que terminaron (%),100.0
+Rutas con a_estrella de costo óptimo (%),100.0
+Tiempo promedio de consulta Voronoi (ms),0.25351905000056263
+Tiempo promedio de UCS a todos los hospitales (ms),120.30416891800024
+Tiempo promedio de la ruta con a_estrella (ms),5.284217245999656
