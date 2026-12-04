@@ -1,15 +1,7 @@
 """
 Evaluacion de los algoritmos de busqueda (Persona 1).
 
-Uso desde evaluacion.ipynb:
-
-    import evaluacion_rutas as E
-    parejas = E.elegir_parejas(n_por_rango=5, semilla=42)
-    parejas.to_csv("parejas.csv", index=False)
-    df = E.evaluar(parejas, repeticiones=3, limite_s=60)
-    df.to_csv("resultados_rutas.csv", index=False)
-    E.resumen(df)
-    E.graficar(df)
+Uso:  python evaluacion_rutas.py
 """
 import numpy as np
 import pandas as pd
@@ -140,3 +132,13 @@ def graficar(df, prefijo="rutas"):
     plt.tight_layout()
     plt.savefig(f"{prefijo}_tiempo_vs_distancia.png", dpi=200)
     plt.close()
+
+
+
+if __name__ == "__main__":
+    parejas = elegir_parejas(n_por_rango=5, semilla=42)
+    parejas.to_csv("parejas.csv", index=False)
+    df = evaluar(parejas, repeticiones=3, limite_s=60)
+    df.to_csv("resultados_rutas.csv", index=False)
+    print(resumen(df).to_string())
+    graficar(df)

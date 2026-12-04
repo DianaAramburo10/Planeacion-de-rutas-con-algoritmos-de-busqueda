@@ -294,7 +294,7 @@ def ruta_a_hospital(lat, lon, algoritmo=None, limite_s=60):
     }
 
 
-# ---------- Para dibujar (app.py y notebook) ----------
+# ---------- Para dibujar en app.py ----------
 
 def regiones_latlon():
     """Cada region como lista de anillos (lat, lon), que es lo que pide Folium."""
